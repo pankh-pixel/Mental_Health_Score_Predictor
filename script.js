@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000/predict";
+const API_URL = "https://mental-health-score-predictor-us01.onrender.com/predict";
 const MAX_SCORE = 10; // assumed scale of the model's output; adjust if yours differs
 const CIRCUMFERENCE = 2 * Math.PI * 52;
 
