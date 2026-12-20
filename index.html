@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Mental Health Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Student mental health predictor</h1>
+    <p>Describe a student's habits and get a model-estimated mental health score.</p>
+  </header>
+
+  <main class="layout">
+    <form id="predict-form" class="card" novalidate>
+      <div id="form-error" class="banner" role="alert" hidden></div>
+
+      <fieldset>
+        <legend>About the student</legend>
+        <div class="grid">
+          <label class="field">Age
+            <input type="number" name="age" min="10" max="100" step="1" placeholder="e.g. 21" required>
+            <small class="err" data-err="age"></small>
+          </label>
+          <label class="field">Gender
+            <select name="gender" required>
+              <option value="" disabled selected>Select gender</option>
+              <option>Male</option><option>Female</option>
+            </select>
+            <small class="err" data-err="gender"></small>
+          </label>
+          <label class="field">Country
+            <input type="text" name="country" list="countries" placeholder="Type or pick a country" required>
+            <datalist id="countries">
+              <option value="India"><option value="USA"><option value="Canada"><option value="Australia">
+              <option value="UK"><option value="Germany"><option value="Mexico"><option value="Turkey">
+              <option value="France"><option value="Other">
+            </datalist>
+            <small class="err" data-err="country"></small>
+          </label>
+          <label class="field">Academic level
+            <select name="academic_level" required>
+              <option value="" disabled selected>Select level</option>
+              <option>High School</option><option>Undergraduate</option><option>Graduate</option>
+            </select>
+            <small class="err" data-err="academic_level"></small>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Social media use</legend>
+        <div class="grid">
+          <label class="field">Most used platform
+            <select name="most_used_platform" required>
+              <option value="" disabled selected>Select platform</option>
+              <option>Facebook</option><option>Instagram</option><option>Snapchat</option>
+              <option>TikTok</option><option>Twitter</option><option>YouTube</option>
+              <option>LinkedIn</option><option>WhatsApp</option><option>WeChat</option>
+              <option>LINE</option><option>KakaoTalk</option><option>VKontakte</option>
+            </select>
+            <small class="err" data-err="most_used_platform"></small>
+          </label>
+          <label class="field">Main purpose
+            <select name="purpose_of_use" required>
+              <option value="" disabled selected>Select purpose</option>
+              <option>Networking</option><option>Education</option>
+              <option>Entertainment</option><option>News</option>
+            </select>
+            <small class="err" data-err="purpose_of_use"></small>
+          </label>
+          <label class="field">Daily usage (hours)
+            <input type="number" name="avg_daily_usage_hours" min="0" max="24" step="0.1" placeholder="0 – 24" required>
+            <small class="err" data-err="avg_daily_usage_hours"></small>
+          </label>
+          <label class="field">Phone unlocks per day
+            <input type="number" name="daily_unlocks" min="0" step="1" placeholder="e.g. 80" required>
+            <small class="err" data-err="daily_unlocks"></small>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Daily routine</legend>
+        <div class="grid">
+          <label class="field">Study hours
+            <input type="number" name="study_hours" min="0" max="24" step="0.1" placeholder="0 – 24" required>
+            <small class="err" data-err="study_hours"></small>
+          </label>
+          <label class="field">Physical activity (hours)
+            <input type="number" name="physical_activity_hours" min="0" max="24" step="0.1" placeholder="0 – 24" required>
+            <small class="err" data-err="physical_activity_hours"></small>
+          </label>
+          <label class="field">Sleep per night (hours)
+            <input type="number" name="sleep_hours_per_night" min="0" max="24" step="0.1" placeholder="0 – 24" required>
+            <small class="err" data-err="sleep_hours_per_night"></small>
+          </label>
+          <div class="field">
+            <span id="stress-label">Stress level</span>
+            <div class="seg" role="radiogroup" aria-labelledby="stress-label">
+              <label><input type="radio" name="stress_level" value="Low"><span>Low</span></label>
+              <label><input type="radio" name="stress_level" value="Medium"><span>Medium</span></label>
+              <label><input type="radio" name="stress_level" value="High"><span>High</span></label>
+              <label><input type="radio" name="stress_level" value="Very High"><span>Very High</span></label>
+            </div>
+            <small class="err" data-err="stress_level"></small>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="submit-btn" class="btn primary">Predict score</button>
+        <button type="reset" id="reset-btn" class="btn ghost">Clear form</button>
+      </div>
+    </form>
+
+    <aside class="card result" aria-live="polite">
+      <div id="state-idle" class="state">
+        <div class="ring ring-empty"><span>–</span></div>
+        <h2>Your result will appear here</h2>
+        <p>Fill in every field and choose Predict score.</p>
+      </div>
+
+      <div id="state-loading" class="state" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <h2>Analysing responses</h2>
+        <p>Waiting for the model to reply.</p>
+      </div>
+
+      <div id="state-result" class="state" hidden>
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="52"/>
+            <circle id="ring-arc" class="arc" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-value"><strong id="score-value">0.00</strong><span>out of 10</span></div>
+        </div>
+        <h2 id="score-band"></h2>
+        <p id="score-text"></p>
+        <p class="note">An estimate from a machine learning model, not a diagnosis. If you're worried about someone's wellbeing, talk to a qualified professional.</p>
+      </div>
+
+      <div id="state-error" class="state" hidden>
+        <div class="ring ring-error"><span>!</span></div>
+        <h2 id="error-title">Something went wrong</h2>
+        <p id="error-text"></p>
+        <button type="button" id="retry-btn" class="btn ghost">Try again</button>
+      </div>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
